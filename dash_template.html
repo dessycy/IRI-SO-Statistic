@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Dashboard Insight Risiko Kehilangan Persediaan</title>
+<meta name="claude:search" content="Dashboard interaktif risiko kehilangan persediaan (IRI) ritel Brand ABC. Menampilkan KPI stock opname, laju kerugian per kelas ABC, grup produk, lama tidak terjual, kurva Lorenz konsentrasi kerugian, odds ratio regresi, dan perbandingan model vs heuristik. Mirip dashboard analitik inventory shrinkage.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--tx:#1d2733;--mu:#5b6b7d;--bd:#dde4ec;--ac:#1f6feb;--ac2:#e0702b;--ok:#1a8f5c;--bad:#c9372c;--gr:#e4e9ef;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--tx:#e6edf3;--mu:#9aa9b9;--bd:#2a3644;--ac:#58a6ff;--ac2:#f0883e;--ok:#3fb982;--bad:#f2766b;--gr:#2a3644;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--tx:#e6edf3;--mu:#9aa9b9;--bd:#2a3644;--ac:#58a6ff;--ac2:#f0883e;--ok:#3fb982;--bad:#f2766b;--gr:#2a3644;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 4px}.sub{color:var(--mu);font-size:12.5px}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.k .v{font-size:24px;font-weight:700}.k .l{color:var(--mu);font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.ch{position:relative;height:240px}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.in .c{border-left:4px solid var(--ac)}.in .c:nth-child(2n){border-left-color:var(--ac2)}
+.in b{display:block;margin-bottom:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}input{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;min-width:180px}
+th.s{cursor:pointer}.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}.pg button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;cursor:pointer}.pg button:disabled{opacity:.4;cursor:default}
+#ta2{font-size:12px}#ta2 th,#ta2 td{padding:5px 6px}#ta2 td:nth-child(3),#ta2 td:nth-child(4),#ta2 th:nth-child(3),#ta2 th:nth-child(4){text-align:left}.p1{color:var(--bad);font-weight:700}.p2{color:var(--ac2);font-weight:700}[hidden]{display:none!important}
+.ft{color:var(--mu);font-size:11.5px;margin:8px 0 20px}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Dashboard Insight Risiko Kehilangan Persediaan</h1><div class="sub">Brand ABC · stock ledger 12 Des 2023 – 17 Nov 2026 · 4 kampanye stock opname (SO)</div></div>
+<label class="sub">Kampanye <select id="sel"><option value="all">Semua (K1–K4)</option><option value="1">K1 · 17 Sep 2024</option><option value="2">K2 · 6 Agu 2025</option><option value="3">K3 · 10 Mar 2026</option><option value="4">K4 · 15 Jul 2026</option></select></label></div>
+<div class="tabs"><button class="on" data-t="a">Ringkasan insight</button><button data-t="b">Prioritas audit artikel</button></div>
+<div id="ta">
+<div class="k" id="kpi"></div>
+<div class="in" id="ins"></div>
+<div class="g">
+<div class="c"><h2>Laju event kerugian per kelas ABC (volume)</h2><div class="sub">Proporsi artikel dengan selisih SO negatif</div><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="c"><h2>Laju event per grup produk</h2><div class="sub">Grup dengan ≥300 artikel panel</div><div class="ch"><canvas id="c2"></canvas></div></div>
+<div class="c"><h2>Lama tidak terjual vs risiko</h2><div class="sub">Laju event dan laju phantom (hilang ≥ stok) per kelompok hari</div><div class="ch"><canvas id="c3"></canvas></div></div>
+<div class="c"><h2>Tren laju kerugian antar kampanye</h2><div class="sub">Persen artikel kandidat dengan event kerugian</div><div class="ch"><canvas id="c4"></canvas></div></div>
+<div class="c"><h2>Konsentrasi kerugian (kurva Lorenz)</h2><div class="sub" id="gn"></div><div class="ch"><canvas id="c5"></canvas></div></div>
+<div class="c"><h2>Faktor risiko: odds ratio regresi logistik</h2><div class="sub">OR &gt; 1 meningkatkan risiko (titik = OR, garis = 95% CI)</div><div class="ch"><canvas id="c6"></canvas></div></div>
+</div>
+<div class="g">
+<div class="c"><h2>Model vs heuristik (uji temporal K4)</h2><div class="sub">Audit 20% artikel teratas</div><div class="tw"><table id="tv"></table></div></div>
+<div class="c"><h2>Kalibrasi model per desil (K4)</h2><div class="sub">Prediksi vs laju teramati</div><div class="ch"><canvas id="c7"></canvas></div></div>
+</div>
+</div>
+<div id="tb" hidden>
+<div class="k" id="kb"></div>
+<div class="c" style="margin-bottom:12px"><h2>Daftar prioritas targeted stock opname</h2><div class="sub">Kondisi per 17 Nov 2026, diurutkan menurut nilai audit POMDP. P1 = 5% teratas, P2 = 5–10%, P3 = 10–20%, P4 = sisanya. Klik judul kolom untuk mengurutkan.</div>
+<div class="fl" style="margin-top:8px"><select id="fk"><option value="">Semua kelas</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select><select id="fg"><option value="">Semua grup produk</option></select><input id="fs" placeholder="Cari kode artikel"><select id="fp"><option value="">Semua harga</option><option value="0">Harga Rp0</option><option value="1">Harga &gt; Rp0</option></select></div>
+<div class="tw"><table id="ta2"></table></div><div class="pg"><span class="sub" id="pi"></span><button id="pp">‹</button><button id="pn">›</button></div></div>
+<div class="g"><div class="c"><h2>Efisiensi audit: kumulatif ekspektasi kerugian</h2><div class="sub">Persentase kerugian yang tercakup bila hanya X% artikel teratas diaudit</div><div class="ch"><canvas id="c8"></canvas></div></div>
+<div class="c"><h2>Ekspektasi kerugian per kelas prioritas</h2><div class="sub">Rp juta (total E[kerugian])</div><div class="ch"><canvas id="c9"></canvas></div></div></div>
+<div class="sub" style="margin-bottom:8px">E[unit hilang] dan E[kerugian] adalah keluaran model (Bayes Gamma-Poisson + belief 3 keadaan), bukan kerugian aktual. Nilai audit = (E[unit hilang] + P(phantom) × permintaan × 30 hari) × harga retail; harga Rp0 membuat nilai ter-underestimasi.</div>
+</div>
+<div class="ft">Sumber: hasil analisis Tugas Besar Pra-UAS Statistics for CS. Label: koreksi bersih SO+adjustment negatif dalam 14 hari sejak SO. Hanya selisih non-nol yang tercatat, sehingga angka laju cenderung konservatif. Hubungan bersifat asosiatif, bukan kausal.</div>
+</div>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id),pc=x=>(x*100).toFixed(1).replace(".",",")+"%",nf=x=>x.toLocaleString("id-ID");
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let ch={};
+function mk(id,cfg){if(ch[id])ch[id].destroy();ch[id]=new Chart($(id),cfg)}
+function base(){Chart.defaults.color=css("--mu");Chart.defaults.borderColor=css("--gr");Chart.defaults.font.size=11}
+const ax=(o={})=>Object.assign({grid:{color:css("--gr")}},o);
+function render(){
+ base();const k=$("sel").value,s=D.S[k],a=css("--ac"),b=css("--ac2");
+ const K=s.k;$("kpi").innerHTML=[["Artikel kandidat SO",nf(K.n)],["Event kerugian",nf(K.event)],["Laju event",pc(K.laju)],["Unit hilang",nf(K.unit)],["Kasus phantom",nf(K.phantom)],["Nilai hilang (Rp juta)",nf(Math.round(K.nilai/1e6))]].map(x=>`<div class="c"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join("");
+ const A=Object.fromEntries(s.abc.map(x=>[x[0][0],x])),rate=l=>A[l]?A[l][1]:0;
+ const stale=s.stale,sm=stale.reduce((m,x)=>x[1]>m[1]?x:m,stale[0]),ph=(x)=>x[4];
+ const stalePh=stale.filter(x=>["91–180","181–365",">365"].includes(x[0])),oldPh=stalePh.reduce((t,x)=>t+x[4]*x[2],0)/Math.max(1,stalePh.reduce((t,x)=>t+x[2],0)),newPh=stale.filter(x=>["≤7","8–30","31–90"].includes(x[0])).reduce((t,x)=>t+x[4]*x[2],0)/Math.max(1,stale.filter(x=>["≤7","8–30","31–90"].includes(x[0])).reduce((t,x)=>t+x[2],0));
+ const top=s.grp[0];
+ $("ins").innerHTML=[
+ ["Fokus audit pada kelas A",`Artikel kelas A berisiko ${pc(rate("A"))} vs ${pc(rate("C"))} pada kelas C (${(rate("A")/Math.max(rate("C"),1e-9)).toFixed(1).replace(".",",")}×). Regresi: OR 2,15 setelah kontrol faktor lain.`],
+ ["Dua jenis risiko, dua kebijakan",`Phantom ${pc(oldPh)} pada barang >90 hari tak terjual vs ${pc(newPh)} pada yang lebih aktif. Fast-mover: kendalikan proses (scan, retur); slow-mover: cek keberadaan fisik.`],
+ ["Kerugian terkonsentrasi",`5% artikel teratas menyumbang 59–77% unit hilang (Gini 0,88–0,95). Daftar audit pendek memberi hasil terbesar.`],
+ ["Grup produk berisiko tertinggi",`${top[0]} (${pc(top[1])}, n=${nf(top[2])}). Perbedaan antar grup signifikan tetapi kecil (Cramér’s V ≈ 0,09).`],
+ ["Rekalibrasi tiap kampanye",`Laju turun 28,4% → 11,5% (K1→K4); model yang dilatih pada K2–K3 melebihkan risiko di K4. Perbarui model setiap SO.`],
+ ["Heuristik masih kompetitif",`AUC ABC 0,629 vs regresi 0,600, tetapi Gradient Boosting menangkap 48,5% unit hilang @20% (ABC 30,9%).`]
+ ].map(x=>`<div class="c"><b>${x[0]}</b><span class="sub">${x[1]}</span></div>`).join("");
+ mk("c1",{type:"bar",data:{labels:s.abc.map(x=>x[0].length>1?"D (tanpa jual)":x[0]),datasets:[{label:"Laju event",data:s.abc.map(x=>x[1]*100),backgroundColor:a}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+"% (n="+nf(s.abc[c.dataIndex][2])+")"}}},scales:{y:ax({ticks:{callback:v=>v+"%"}}),x:{grid:{display:false}}}}});
+ mk("c2",{type:"bar",data:{labels:s.grp.map(x=>x[0]),datasets:[{data:s.grp.map(x=>x[1]*100),backgroundColor:b}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x.toFixed(1)+"% (n="+nf(s.grp[c.dataIndex][2])+")"}}},scales:{x:ax({ticks:{callback:v=>v+"%"}}),y:{grid:{display:false},ticks:{autoSkip:false,font:{size:10}}}}}});
+ mk("c3",{type:"line",data:{labels:stale.map(x=>x[0]),datasets:[{label:"Laju event",data:stale.map(x=>x[1]*100),borderColor:a,backgroundColor:a,tension:.25},{label:"Laju phantom",data:stale.map(x=>x[4]*100),borderColor:b,backgroundColor:b,tension:.25}]},options:{maintainAspectRatio:false,scales:{y:ax({ticks:{callback:v=>v+"%"}}),x:{grid:{display:false},title:{display:true,text:"hari sejak jual terakhir"}}}}});
+ const cs=["1","2","3","4"];mk("c4",{type:"bar",data:{labels:["K1","K2","K3","K4"],datasets:[{data:cs.map(c=>D.S[c].k.laju*100),backgroundColor:cs.map(c=>c==k?b:a)}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:ax({ticks:{callback:v=>v+"%"}}),x:{grid:{display:false}}}}});
+ const cols=[a,b,css("--ok")];$("gn").textContent="Garis diagonal = pemerataan sempurna. Top 5% / 10% / 20% artikel: "+D.conc.map(r=>"K"+r[0]+" "+Math.round(r[1]*100)+"/"+Math.round(r[2]*100)+"/"+Math.round(r[3]*100)+"%").join(" · ");
+ mk("c5",{type:"scatter",data:{datasets:[...["2","3","4"].map((c,i)=>({label:"K"+c,data:D.lor[c].map(p=>({x:p[0],y:p[1]})),showLine:true,pointRadius:0,borderColor:cols[i],borderWidth:2})),{label:"Merata",data:[{x:0,y:0},{x:1,y:1}],showLine:true,pointRadius:0,borderColor:css("--mu"),borderDash:[5,4],borderWidth:1}]},options:{maintainAspectRatio:false,scales:{x:ax({min:0,max:1,title:{display:true,text:"proporsi artikel"}}),y:ax({min:0,max:1,title:{display:true,text:"proporsi kumulatif unit hilang"}})}}});
+ const O=D.OR;mk("c6",{type:"scatter",data:{datasets:[{label:"OR",data:O.map((r,i)=>({x:r[1],y:i})),backgroundColor:O.map(r=>r[4]<.05?a:css("--mu")),pointRadius:5},{label:"CI",data:O.flatMap((r,i)=>[{x:r[2],y:i},{x:r[3],y:i},{x:null,y:null}]),showLine:true,pointRadius:0,borderColor:css("--mu"),borderWidth:1.5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.datasetIndex?"":O[c.dataIndex][0]+": OR "+O[c.dataIndex][1]+" (p="+O[c.dataIndex][4]+")"}}},scales:{x:ax({type:"logarithmic",min:.1,max:4,title:{display:true,text:"odds ratio (log); biru = signifikan (p<0,05)"}}),y:{reverse:true,min:-1,max:O.length,afterBuildTicks:s=>{s.ticks=O.map((_,i)=>({value:i}))},ticks:{callback:v=>O[v]?O[v][0]:"",font:{size:10}},grid:{display:false}}}}});
+ $("tv").innerHTML="<tr><th>Model</th><th>AUC</th><th>Recall event</th><th>Recall unit</th></tr>"+D.V.map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(3).replace(".",",")}</td><td>${pc(r[2])}</td><td>${pc(r[3])}</td></tr>`).join("");
+ mk("c7",{type:"line",data:{labels:D.C.map((_,i)=>"D"+(i+1)),datasets:[{label:"Prediksi",data:D.C.map(r=>r[0]*100),borderColor:b,backgroundColor:b},{label:"Teramati",data:D.C.map(r=>r[1]*100),borderColor:a,backgroundColor:a}]},options:{maintainAspectRatio:false,scales:{y:ax({ticks:{callback:v=>v+"%"}}),x:{grid:{display:false}}}}});
+}
+
+const AR=D.A,AH=["Rank","Kelas","Artikel","Grup","Harga (Rp)","Stok","Hari sejak jual","P(selisih)","P(phantom)","E[unit hilang]","Nilai audit (Rp)","E[kerugian] (Rp)"],AI=[0,1,2,4,5,6,7,9,10,11,12,13];
+let st={col:0,dir:1,pg:0},T=25;
+function rb(first){
+ const kl=$("fk").value,gp=$("fg").value,q=$("fs").value.trim().toUpperCase(),pr=$("fp").value;
+ let r=AR.filter(x=>(!kl||x[1].startsWith(kl))&&(!gp||x[4]===gp)&&(!q||x[2].includes(q))&&(!pr||(pr==="0"?x[5]===0:x[5]>0)));
+ const c=AI[st.col];r.sort((a,b)=>(typeof a[c]==="string"?a[c].localeCompare(b[c]):a[c]-b[c])*st.dir);
+ const n=r.length,pages=Math.max(1,Math.ceil(n/T));if(st.pg>=pages)st.pg=pages-1;const v=r.slice(st.pg*T,st.pg*T+T);
+ $("ta2").innerHTML="<tr>"+AH.map((h,i)=>`<th class="s" data-c="${i}">${h}${st.col===i?(st.dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+v.map(x=>`<tr><td>${x[0]}</td><td class="${x[1][1]=="1"?"p1":x[1][1]=="2"?"p2":""}">${x[1].slice(0,2)}</td><td>${x[2]}</td><td>${x[4]}</td><td>${nf(x[5])}</td><td>${nf(x[6])}</td><td>${nf(x[7])}</td><td>${pc(x[9])}</td><td>${pc(x[10])}</td><td>${x[11].toFixed(2).replace(".",",")}</td><td>${nf(Math.round(x[12]))}</td><td>${nf(Math.round(x[13]))}</td></tr>`).join("");
+ $("ta2").querySelectorAll("th").forEach(h=>h.onclick=()=>{const i=+h.dataset.c;st.dir=st.col===i?-st.dir:1;st.col=i;rb()});
+ $("pi").textContent=nf(n)+" artikel · halaman "+(st.pg+1)+" dari "+pages;$("pp").disabled=st.pg===0;$("pn").disabled=st.pg>=pages-1;
+ if(first){const B=D.B;$("kb").innerHTML=[["Artikel berstok",nf(B.n)],["Σ E[unit hilang]",nf(Math.round(B.eu))],["Σ E[kerugian] (Rp juta)",nf(Math.round(B.er/1e6))],["Porsi kerugian P1+P2",pc(B.sh)],["Kasus P(phantom) > 0,5",nf(B.ph)]].map(x=>`<div class="c"><div class="v">${x[1]}</div><div class="l">${x[0]}</div></div>`).join("");
+  base();const a=css("--ac"),b=css("--ac2");
+  mk("c8",{type:"line",data:{datasets:[{label:"Prioritas model",data:D.B.gain.map(p=>({x:p[0]*100,y:p[1]*100})),borderColor:a,pointRadius:0,borderWidth:2},{label:"Acak",data:[{x:0,y:0},{x:100,y:100}],borderColor:css("--mu"),borderDash:[5,4],pointRadius:0,borderWidth:1}]},options:{maintainAspectRatio:false,parsing:false,scales:{x:ax({type:"linear",min:0,max:100,title:{display:true,text:"% artikel diaudit"},ticks:{callback:v=>v+"%"}}),y:ax({min:0,max:100,title:{display:true,text:"% E[kerugian] tercakup"},ticks:{callback:v=>v+"%"}})}}});
+  mk("c9",{type:"bar",data:{labels:D.B.cls.map(x=>x[0]),datasets:[{data:D.B.cls.map(x=>x[1]/1e6),backgroundColor:b}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1).replace(".",",")+" jt (n="+nf(D.B.cls[c.dataIndex][2])+")"}}},scales:{y:ax({}),x:{grid:{display:false}}}}})}
+}
+const gs=[...new Set(AR.map(x=>x[4]))].sort();$("fg").innerHTML+=gs.map(g=>`<option>${g}</option>`).join("");
+["fk","fg","fp"].forEach(i=>$(i).onchange=()=>{st.pg=0;rb()});$("fs").oninput=()=>{st.pg=0;rb()};$("pp").onclick=()=>{st.pg--;rb()};$("pn").onclick=()=>{st.pg++;rb()};
+let bdone=false;document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));const isB=b.dataset.t==="b";$("ta").hidden=isB;$("tb").hidden=!isB;if(isB){rb(!bdone);bdone=true}});
+$("sel").onchange=render;matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setTimeout(()=>{render();if(bdone){bdone=false;rb(true);bdone=true}},50));
+try{render()}catch(e){document.body.insertAdjacentHTML("afterbegin","<pre>"+e+"</pre>")}
+</script></body></html>

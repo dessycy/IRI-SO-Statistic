@@ -1,0 +1,22 @@
+# Data perusahaan dan hasil turunannya (jangan diunggah)
+data/*
+!data/README.md
+*.xlsx
+*.xls
+*.pkl
+panel_artikel_kampanye.csv
+sampel_inferensial.csv
+ledger_*.csv
+# Luaran yang dibuat ulang oleh skrip
+out/*
+!out/.gitkeep
+dashboard_insight_iri.html
+Laporan_*.docx
+*.docx
+tmp.docx
+04b_laporan_bab_I-V.py
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
